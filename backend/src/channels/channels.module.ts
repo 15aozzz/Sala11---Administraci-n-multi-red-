@@ -7,5 +7,6 @@ import { ChannelsService } from './channels.service';
   imports: [YoutubeModule],
   controllers: [ChannelsController],
   providers: [ChannelsService],
+  exports: [ChannelsService],
 })
 export class ChannelsModule {}

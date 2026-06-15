@@ -1,3 +1,5 @@
+import KpiCard from "../ui/KpiCard";
+
 interface KpisProps {
   subscriberCount: number;
   totalViews: number;
@@ -8,24 +10,30 @@ interface KpisProps {
 export default function Kpis({ subscriberCount, totalViews, videoCount, engagementPromedio }: KpisProps) {
   return (
     <section className="grid grid-cols-2 md:grid-cols-4 gap-4">
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-        <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">Suscriptores</span>
-        <div className="text-xl font-bold text-slate-900 mt-1">{subscriberCount.toLocaleString()}</div>
-      </div>
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-        <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">Vistas Totales</span>
-        <div className="text-xl font-bold text-slate-900 mt-1">{totalViews.toLocaleString()}</div>
-      </div>
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-        <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">Videos Totales</span>
-        <div className="text-xl font-bold text-slate-900 mt-1">{videoCount}</div>
-      </div>
-      <div className="bg-white border border-slate-200 rounded-xl p-4 shadow-sm">
-        <span className="text-xs text-slate-500 font-bold uppercase tracking-wider">Engagement Promedio</span>
-        <div className="text-xl font-bold text-emerald-700 mt-1">
-          {engagementPromedio !== null ? `${engagementPromedio}%` : "Sin datos"}
-        </div>
-      </div>
+      <KpiCard 
+        title="Suscriptores" 
+        value={subscriberCount.toLocaleString()} 
+      />
+      <KpiCard 
+        title="Vistas Totales" 
+        value={totalViews.toLocaleString()} 
+      />
+      <KpiCard 
+        title="Videos Totales" 
+        value={videoCount} 
+      />
+      <KpiCard 
+        title="Engagement Promedio" 
+        value={engagementPromedio !== null ? `${engagementPromedio}%` : "Sin datos"} 
+        valueClassName="text-emerald-700"
+        tooltip={
+          <span>
+            Fórmula: <code>Promedio del engagement de los videos.</code>
+            <br />
+            Mide qué tan conectados están los usuarios con el canal en el periodo.
+          </span>
+        }
+      />
     </section>
   );
 }

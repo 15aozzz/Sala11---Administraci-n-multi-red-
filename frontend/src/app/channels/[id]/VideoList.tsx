@@ -72,7 +72,7 @@ export default function VideoList({ videos }: VideoListProps) {
       {/* Filtros */}
       <div className="px-6 py-4 bg-slate-50/50 border-b border-slate-200 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
         <div>
-          <h3 className="font-bold text-slate-800">Videos del Snapshot ({processedVideos.length})</h3>
+          <h3 className="font-bold text-slate-800">Videos del canal ({processedVideos.length})</h3>
         </div>
         
         <div className="flex flex-wrap items-center gap-2">
@@ -108,7 +108,7 @@ export default function VideoList({ videos }: VideoListProps) {
 
       {/* Tabla */}
       {processedVideos.length === 0 ? (
-        <div className="py-12 text-center text-xs text-slate-500">No se encontraron videos.</div>
+        <div className="py-12 text-center text-xs text-slate-600">No se encontraron videos.</div>
       ) : (
         <div>
           <div className="overflow-x-auto">
@@ -129,7 +129,7 @@ export default function VideoList({ videos }: VideoListProps) {
                     <td className="px-6 py-3.5 max-w-sm truncate font-bold text-slate-900" title={vid.title}>
                       {vid.title}
                     </td>
-                    <td className="px-6 py-3.5 text-slate-500">
+                    <td className="px-6 py-3.5 text-slate-600">
                       {new Date(vid.publishedAt).toLocaleDateString("es-ES")}
                     </td>
                     <td className="px-6 py-3.5 text-center">
@@ -157,7 +157,7 @@ export default function VideoList({ videos }: VideoListProps) {
           {/* Controles de Paginación */}
           {totalPages > 1 && (
             <div className="px-6 py-4 bg-slate-50/50 border-t border-slate-100 flex items-center justify-between gap-4">
-              <div className="text-xs text-slate-500 font-medium">
+              <div className="text-xs text-slate-600 font-medium">
                 Mostrando videos {((currentPage - 1) * itemsPerPage) + 1} - {Math.min(currentPage * itemsPerPage, processedVideos.length)} de {processedVideos.length}
               </div>
               

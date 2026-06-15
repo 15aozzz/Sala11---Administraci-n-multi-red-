@@ -24,7 +24,7 @@ export default function ChannelTable({ channels, isLoading, onRefresh }: Channel
       <div className="px-6 py-4 border-b border-slate-100 flex justify-between items-center">
         <div>
           <h3 className="font-bold text-slate-800 text-base">Consolidado de Canales</h3>
-          <p className="text-xs text-slate-400">Últimos snapshots registrados en la base de datos local</p>
+          <p className="text-xs text-slate-600">Últimos registros guardados en la base de datos local</p>
         </div>
         <button 
           onClick={onRefresh}
@@ -74,7 +74,7 @@ export default function ChannelTable({ channels, isLoading, onRefresh }: Channel
                       )}
                       <div>
                         <div className="font-bold text-slate-900 text-base leading-tight">{ch.name}</div>
-                        <div className="text-xs text-slate-500 font-mono mt-0.5">{ch.id}</div>
+                        <div className="text-xs text-slate-600 font-mono mt-0.5">{ch.id}</div>
                       </div>
                     </div>
                   </td>
@@ -86,7 +86,7 @@ export default function ChannelTable({ channels, isLoading, onRefresh }: Channel
                       {ch.engagementPromedio !== null ? `${ch.engagementPromedio}%` : "Sin datos"}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-slate-500 font-mono">{ch.fetchedDate}</td>
+                  <td className="px-6 py-4 text-slate-600 font-mono">{ch.fetchedDate}</td>
                   <td className="px-6 py-4 text-right">
                     <button
                       onClick={() => router.push(`/channels/${ch.id}`)}

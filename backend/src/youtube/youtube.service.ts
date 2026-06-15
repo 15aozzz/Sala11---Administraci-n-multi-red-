@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios from 'axios';
+import { NormalizedChannelData, NormalizedVideoData, SocialNetworkConnector } from '../channels/interfaces/social-network.interface';
 
 export interface YoutubeChannelInfo {
   name: string;
@@ -22,7 +23,7 @@ export interface YoutubeVideoStats {
 }
 
 @Injectable()
-export class YoutubeService {
+export class YoutubeService implements SocialNetworkConnector {
   private readonly apiKey: string;
   private readonly baseUrl = 'https://www.googleapis.com/youtube/v3';
 
@@ -108,5 +109,38 @@ export class YoutubeService {
         comments: parseInt(video.statistics.commentCount || '0', 10),
       };
     });
+  }
+
+  /**
+   * Implementación del contrato común SocialNetworkConnector
+   */
+  async getChannelData(channelId: string): Promise<NormalizedChannelData> {
+    const channelInfo = await this.getChannelInfo(channelId);
+    const videoIds = await this.getVideoIds(channelInfo.uploadsPlaylistId);
+    const videosStats = await this.getVideosStats(videoIds);
+
+    const videos: NormalizedVideoData[] = videosStats.map((v) => {
+      const isShort = v.durationSeconds <= 60;
+      return {
+        videoId: v.id,
+        title: v.title,
+        views: v.views,
+        likes: v.likes,
+        comments: v.comments,
+        durationSeconds: v.durationSeconds,
+        isShort,
+        publishedDate: v.publishedAt,
+      };
+    });
+
+    return {
+      channelId,
+      name: channelInfo.name,
+      subscriberCount: channelInfo.subscriberCount,
+      totalViews: BigInt(channelInfo.totalViews),
+      videoCount: channelInfo.videoCount,
+      customImageUrl: channelInfo.customImageUrl,
+      videos,
+    };
   }
 }
