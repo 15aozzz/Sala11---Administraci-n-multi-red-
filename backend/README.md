@@ -1,98 +1,90 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Backend - Sistema de Análisis de Redes Sociales (Hackathon)
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Este es el backend para la plataforma de análisis de canales de YouTube (y preparado para otras redes sociales). Está construido con **NestJS**, utiliza **Prisma** como ORM y **SQLite** como base de datos de desarrollo.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+Su propósito principal es gestionar canales de YouTube, extraer métricas de la API oficial (YouTube Data API v3) de forma eficiente y guardar *snapshots* diarios (capturas de estado) del canal y sus videos para poder generar analíticas e históricos de crecimiento y *engagement*.
 
-## Description
+## 🚀 Tecnologías Principales
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- **[NestJS](https://nestjs.com/)** (v11) - Framework para aplicaciones backend escalables en Node.js.
+- **[Prisma](https://www.prisma.io/)** - ORM moderno para interactuar con la base de datos de forma tipada.
+- **SQLite** - Base de datos ligera usada en este entorno de desarrollo (archivo `dev.db`).
+- **Axios** - Para peticiones HTTP hacia la API de YouTube.
+- **@nestjs/schedule** - Para la ejecución de tareas programadas (Cron jobs).
 
-## Project setup
+## 📂 Arquitectura de Módulos
 
-```bash
-$ npm install
+El código fuente (`src/`) está dividido en módulos siguiendo la arquitectura recomendada por NestJS:
+
+- **`channels`**: Gestiona el CRUD de los canales registrados en la base de datos y orquesta la actualización de sus datos a través de conectores sociales.
+- **`youtube`**: Conector específico que implementa la interfaz `SocialNetworkConnector`. Es responsable de comunicarse con la API de YouTube, mapear y normalizar los datos de los canales y sus últimos 50 videos.
+- **`analytics`**: Módulo encargado de consultar los *snapshots* (históricos) para proveer métricas, tendencias de crecimiento y cálculos de *engagement* al frontend.
+- **`cron`**: Contiene la lógica automatizada que se ejecuta todos los días a la medianoche (`@Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT)`). Este job itera sobre todos los canales registrados y guarda un nuevo *snapshot* diario de sus estadísticas para formar las gráficas históricas.
+
+## 📊 Estructura de la Base de Datos (Prisma)
+
+El esquema de Prisma (`prisma/schema.prisma`) maneja un registro histórico estructurado:
+
+- **`Canal`**: Entidad principal. Representa un canal de YouTube (o de otra plataforma en el futuro).
+- **`CanalSnapshot`**: Captura diaria de estadísticas generales del canal (suscriptores, vistas totales, cantidad de videos).
+- **`Video`**: Representa un video específico subido por el canal. Guarda información constante como título, duración, si es un *Short* y la fecha de publicación.
+- **`VideoSnapshot`**: Captura diaria del rendimiento de ese video específico (vistas, likes, comentarios, engagement).
+
+## ⚙️ Configuración y Variables de Entorno
+
+Debes tener un archivo `.env` en la raíz de la carpeta `backend` con el siguiente contenido mínimo:
+
+```env
+# URL de conexión para Prisma a la base de datos SQLite
+DATABASE_URL="file:./dev.db"
+
+# Clave de la API de YouTube Data v3 (Obligatorio)
+YOUTUBE_API_KEY="TU_API_KEY_AQUI"
+
+# Puerto en el que correrá el servidor (Opcional, por defecto 3000)
+PORT=3000
 ```
 
-## Compile and run the project
+## 🛠️ Instalación y Ejecución
 
+1. **Instalar dependencias:**
+   ```bash
+   npm install
+   ```
+
+2. **Generar el cliente de Prisma y aplicar migraciones:**
+   ```bash
+   npx prisma generate
+   npx prisma db push
+   ```
+   *(También puedes usar `npx prisma migrate dev` para crear una nueva migración estructural).*
+
+3. **Ejecutar el servidor:**
+   ```bash
+   # Modo desarrollo normal
+   npm run start
+
+   # Modo desarrollo con recarga automática (watch mode)
+   npm run start:dev
+   ```
+
+El servidor estará escuchando por defecto en `http://localhost:3000`. Todas las rutas tienen el prefijo `/api` (Ej: `http://localhost:3000/api/channels`).
+
+## 🔄 Ejecución manual del Cron Job
+
+El sistema actualizará las estadísticas automáticamente cada noche. Sin embargo, para fines de prueba o actualización forzada, puedes invocar la ejecución del job en segundo plano mediante un endpoint.
+
+Puedes hacer una petición GET a la siguiente ruta desde tu navegador, Postman o frontend:
 ```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+curl http://localhost:3000/api/cron/trigger
 ```
+Esto lanzará el proceso asíncrono sin bloquear la respuesta. El servidor irá imprimiendo por consola el progreso de la actualización canal por canal.
 
-## Run tests
+## 💡 Eficiencia de la API de YouTube
 
-```bash
-# unit tests
-$ npm run test
+El conector de YouTube (`youtube.service.ts`) está optimizado para consumir **solo 3 unidades de cuota** por cada actualización de canal:
+1. `GET /channels` (Información del canal) = 1 unidad
+2. `GET /playlistItems` (IDs de los últimos 50 videos) = 1 unidad
+3. `GET /videos` (Estadísticas completas de esos 50 videos en lote) = 1 unidad
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+Con el límite gratuito diario de 10,000 unidades de la API de Google, este backend puede mantener actualizados diariamente a más de 3,300 canales sin ningún costo adicional.
