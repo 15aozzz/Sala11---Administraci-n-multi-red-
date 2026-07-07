@@ -9,6 +9,7 @@ export default function Sidebar() {
   // Determine active item based on the pathname
   const getActiveNetwork = () => {
     if (pathname === "/") return "general";
+    if (pathname?.startsWith("/marcas")) return "marcas";
     if (pathname?.startsWith("/youtube")) return "youtube";
     if (pathname?.startsWith("/tiktok")) return "tiktok";
     if (pathname?.startsWith("/instagram")) return "instagram";
@@ -42,9 +43,12 @@ export default function Sidebar() {
         {/* General Section */}
         <div>
           <span className="text-xs text-slate-400 font-extrabold uppercase tracking-widest px-2">General</span>
-          <div className="mt-3">
+          <div className="mt-3 space-y-1.5">
             <Link href="/" className={getLinkClass("general")}>
               <span>Dashboard Principal</span>
+            </Link>
+            <Link href="/marcas" className={getLinkClass("marcas")}>
+              <span>Gestión de Marcas</span>
             </Link>
           </div>
         </div>

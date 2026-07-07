@@ -240,6 +240,7 @@ export class ChannelsService {
     return canales.map((canal) => {
       const latestSnapshot = canal.snapshots[0];
       return {
+        internalId: canal.id, // Internal database ID for associations
         id: canal.channelId,
         name: canal.name,
         subscriberCount: latestSnapshot ? latestSnapshot.subscriberCount : 0,

@@ -44,8 +44,22 @@ export interface HistoryItem {
   engagementPromedio: number | null;
 }
 
-export async function fetchGrowthRanking(platform = 'youtube'): Promise<GrowthRankingItem[]> {
-  const res = await fetch(`${API_URL}/analytics/rankings/growth?platform=${platform}`);
+export async function fetchGrowthRanking(
+  platform = 'youtube',
+  marca?: string,
+  periodo?: string
+): Promise<GrowthRankingItem[]> {
+  const url = new URL(`${API_URL}/analytics/rankings/growth`);
+  url.searchParams.append('platform', platform);
+  
+  if (marca) {
+    url.searchParams.append('marca', marca);
+  }
+  if (periodo) {
+    url.searchParams.append('periodo', periodo);
+  }
+
+  const res = await fetch(url.toString());
   if (!res.ok) {
     throw new Error("Error al cargar ranking de crecimiento.");
   }

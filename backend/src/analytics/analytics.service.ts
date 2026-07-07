@@ -9,15 +9,39 @@ export class AnalyticsService {
   /**
    * 1. Ranking de canales que crecen más rápido (por tasa %)
    */
-  async getGrowthRanking(platform = 'youtube') {
+  async getGrowthRanking(platform = 'youtube', marcaNombre?: string, periodo = 'siempre') {
+    const whereClause: any = { platform };
+    if (marcaNombre) {
+      whereClause.marcas = {
+        some: {
+          marca: {
+            nombre: {
+              contains: marcaNombre, // Búsqueda parcial (ej. si busca "FEAST" encuentra "FEASTABLES")
+            }
+          }
+        },
+      };
+    }
+
     const canales = await this.prisma.canal.findMany({
-      where: { platform },
+      where: whereClause,
       include: {
         snapshots: {
           orderBy: { fetchedDate: 'asc' }, // Del más antiguo al más reciente
         },
       },
     });
+
+    // Calcular la fecha límite para el periodo
+    let limitDate: string | null = null;
+    const hoy = new Date();
+    if (periodo === 'semana') {
+      const lastWeek = new Date(hoy.getTime() - 7 * 24 * 60 * 60 * 1000);
+      limitDate = lastWeek.toISOString().split('T')[0];
+    } else if (periodo === 'mes') {
+      const lastMonth = new Date(hoy.getTime() - 30 * 24 * 60 * 60 * 1000);
+      limitDate = lastMonth.toISOString().split('T')[0];
+    }
 
     const ranking = canales.map((canal) => {
       const snapshots = canal.snapshots;
@@ -33,8 +57,21 @@ export class AnalyticsService {
         };
       }
 
-      const anterior = snapshots[0];
+      let anterior = snapshots[0];
       const actual = snapshots[snapshots.length - 1];
+
+      // Si hay un límite de fecha, buscamos el snapshot más antiguo que sea mayor o igual a ese límite
+      if (limitDate) {
+        const snapDentroDelPeriodo = snapshots.find(s => s.fetchedDate >= limitDate!);
+        if (snapDentroDelPeriodo) {
+          anterior = snapDentroDelPeriodo;
+        } else {
+          // Si no hay ninguno dentro del periodo (todos son anteriores al límite, lo cual es raro si hay un 'actual' hoy,
+          // o todos son posteriores y muy nuevos), tomamos el más antiguo disponible.
+          anterior = snapshots[0]; 
+        }
+      }
+
       const crecimiento = CalculadoraMetricas.calcularCrecimiento(anterior, actual);
 
       return {

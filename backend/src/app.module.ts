@@ -9,6 +9,8 @@ import { AnalyticsModule } from './analytics/analytics.module';
 import { ScheduleModule } from '@nestjs/schedule';
 import { CronModule } from './cron/cron.module';
 
+import { MarcasModule } from './marcas/marcas.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
@@ -20,6 +22,7 @@ import { CronModule } from './cron/cron.module';
     AnalyticsModule,
     ScheduleModule.forRoot(),
     CronModule,
+    MarcasModule,
   ],
   controllers: [AppController],
   providers: [AppService],

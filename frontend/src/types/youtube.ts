@@ -1,5 +1,6 @@
 export interface ChannelSummary {
   id: string;
+  internalId?: number; // Added to map internal DB integer ID
   name: string;
   subscriberCount: number;
   totalViews: number;

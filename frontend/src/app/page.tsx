@@ -19,6 +19,8 @@ type NetworkType = "youtube" | "tiktok" | "instagram" | "facebook";
 
 export default function Home() {
   const [selectedNetwork, setSelectedNetwork] = useState<NetworkType>("youtube");
+  const [marca, setMarca] = useState<string>("");
+  const [periodo, setPeriodo] = useState<string>("siempre");
   const [ranking, setRanking] = useState<GrowthRankingItem[]>([]);
   const [mostSuccessful, setMostSuccessful] = useState<SuccessfulVideoItem | null>(null);
   const [formatComp, setFormatComp] = useState<FormatComparisonData | null>(null);
@@ -37,7 +39,7 @@ export default function Home() {
       setError(null);
       try {
         const [rankingData, videosData, formatData] = await Promise.all([
-          fetchGrowthRanking("youtube"),
+          fetchGrowthRanking("youtube", marca, periodo),
           fetchMostSuccessfulVideo("youtube"),
           fetchFormatComparison("youtube"),
         ]);
@@ -52,7 +54,7 @@ export default function Home() {
     };
 
     loadDashboardData();
-  }, [selectedNetwork]);
+  }, [selectedNetwork, marca, periodo]);
 
   const handleNetworkChange = (network: NetworkType) => {
     setSelectedNetwork(network);
@@ -86,6 +88,34 @@ export default function Home() {
           ))}
         </div>
       </header>
+
+      {/* Global Filters */}
+      {selectedNetwork === "youtube" && (
+        <div className="flex flex-wrap gap-4 items-center bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-bold text-slate-700">Filtro por Marca:</span>
+            <input
+              type="text"
+              placeholder="Ej. FEAST"
+              value={marca}
+              onChange={(e) => setMarca(e.target.value)}
+              className="px-3 py-1.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+            />
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-sm font-bold text-slate-700">Periodo:</span>
+            <select
+              value={periodo}
+              onChange={(e) => setPeriodo(e.target.value)}
+              className="px-3 py-1.5 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent cursor-pointer"
+            >
+              <option value="siempre">Todo el tiempo</option>
+              <option value="mes">Últimos 30 días</option>
+              <option value="semana">Últimos 7 días</option>
+            </select>
+          </div>
+        </div>
+      )}
 
       {selectedNetwork !== "youtube" ? (
         <section className="bg-white p-12 rounded-2xl border border-slate-200 shadow-sm text-center max-w-xl mx-auto space-y-4">

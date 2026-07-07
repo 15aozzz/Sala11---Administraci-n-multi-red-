@@ -6,8 +6,16 @@ export class AnalyticsController {
   constructor(private readonly analyticsService: AnalyticsService) {}
 
   @Get('rankings/growth')
-  async getGrowthRanking(@Query('platform') platform?: string) {
-    return this.analyticsService.getGrowthRanking(platform || 'youtube');
+  async getGrowthRanking(
+    @Query('platform') platform?: string,
+    @Query('marca') marca?: string,
+    @Query('periodo') periodo?: string,
+  ) {
+    return this.analyticsService.getGrowthRanking(
+      platform || 'youtube',
+      marca,
+      periodo || 'siempre',
+    );
   }
 
   @Get('videos/most-successful')

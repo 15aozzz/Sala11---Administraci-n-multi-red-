@@ -17,6 +17,7 @@ model Canal {
   customImageUrl String?
   snapshots      CanalSnapshot[]
   videos         Video[]
+  marcas         CanalMarca[]
 
   @@unique([platform, channelId])
 }
@@ -59,4 +60,21 @@ model VideoSnapshot {
   fetchedDate String // YYYY-MM-DD
 
   @@unique([videoId, fetchedDate])
+}
+
+model Marca {
+  id      Int          @id @default(autoincrement())
+  nombre  String
+  canales CanalMarca[]
+}
+
+model CanalMarca {
+  canalId         Int
+  marcaId         Int
+  fechaAsociacion DateTime @default(now())
+
+  canal           Canal    @relation(fields: [canalId], references: [id], onDelete: Cascade)
+  marca           Marca    @relation(fields: [marcaId], references: [id], onDelete: Cascade)
+
+  @@id([canalId, marcaId])
 }
