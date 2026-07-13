@@ -26,3 +26,11 @@ export async function ingestChannel(id: string): Promise<ChannelDetail> {
   }
   return res.json();
 }
+
+export async function searchYouTubeChannels(query: string): Promise<any[]> {
+  const res = await fetch(`${API_URL}/youtube/search?q=${encodeURIComponent(query)}`);
+  if (!res.ok) {
+    throw new Error("Error al buscar el canal en YouTube.");
+  }
+  return res.json();
+}

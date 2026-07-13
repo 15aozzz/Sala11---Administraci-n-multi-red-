@@ -41,6 +41,60 @@ export class YoutubeService implements SocialNetworkConnector {
     return hours * 3600 + minutes * 60 + seconds;
   }
 
+  async searchChannels(query: string) {
+    let q = query.trim();
+    let isHandle = false;
+    let isId = false;
+
+    // Detect if it's a URL
+    if (q.includes('youtube.com/') || q.includes('youtu.be/')) {
+      const handleMatch = q.match(/@([^/\?]+)/);
+      if (handleMatch) {
+        q = '@' + handleMatch[1];
+        isHandle = true;
+      } else {
+        const idMatch = q.match(/channel\/(UC[A-Za-z0-9_-]{22})/);
+        if (idMatch) {
+          q = idMatch[1];
+          isId = true;
+        }
+      }
+    } else if (q.startsWith('@')) {
+      isHandle = true;
+    } else if (q.startsWith('UC') && q.length === 24) {
+      isId = true;
+    }
+
+    const url = `${this.baseUrl}/channels`;
+    const params: any = {
+      part: 'snippet',
+      key: this.apiKey,
+    };
+
+    if (isHandle) {
+      params.forHandle = q;
+    } else if (isId) {
+      params.id = q;
+    } else {
+      // Intentar forUsername si no es ni ID ni Handle y no tiene @
+      params.forUsername = q;
+    }
+
+    try {
+      const response = await axios.get(url, { params });
+      const items = response.data.items || [];
+      
+      return items.map((item: any) => ({
+        channelId: item.id,
+        name: item.snippet.title,
+        description: item.snippet.description,
+        customImageUrl: item.snippet.thumbnails?.default?.url || "",
+      }));
+    } catch (e) {
+      return [];
+    }
+  }
+
   async getChannelInfo(channelId: string): Promise<YoutubeChannelInfo> {
     const url = `${this.baseUrl}/channels`;
     const response = await axios.get(url, {
